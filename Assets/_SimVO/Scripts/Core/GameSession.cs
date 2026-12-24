@@ -20,6 +20,17 @@ namespace SimVO.Core
         public int BestCombo { get; private set; }
         public float TimeRemaining { get; private set; }
         public float Elapsed { get; private set; }
+        public string DisplayTime
+        {
+            get
+            {
+                var seconds = settings.gameType == GameType.Timed
+                    ? Mathf.CeilToInt(TimeRemaining)
+                    : Mathf.FloorToInt(Elapsed);
+                return $"{seconds / 60}:{seconds % 60:00}";
+            }
+        }
+
         public int BestScore { get; private set; }
         public bool IsNewRecord { get; private set; }
         public float LastShotInterval { get; private set; }

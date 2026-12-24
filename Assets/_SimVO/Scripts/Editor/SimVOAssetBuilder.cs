@@ -84,7 +84,7 @@ namespace SimVO.EditorTools
             SilhouettePaper = Lit("M_SilhouettePaper", Color.white, 0f, 0.05f, SilhouetteTexture());
             TargetFrame = Lit("M_TargetFrame", new Color(0.55f, 0.42f, 0.28f), 0f, 0.3f);
             BulletHole = Lit("M_BulletHole", new Color(0.03f, 0.03f, 0.03f), 0f, 0f);
-            Panel = Lit("M_Panel", new Color(0.10f, 0.13f, 0.20f), 0.2f, 0.6f);
+            Panel = Unlit("M_Panel", new Color(0.055f, 0.10f, 0.16f));
             Button = Lit("M_Button", new Color(0.90f, 0.70f, 0.15f), 0f, 0.5f);
             Marker = Lit("M_Marker", new Color(0.2f, 0.9f, 0.3f), 0f, 0.4f, null, new Color(0.2f, 0.9f, 0.3f) * 1.5f);
             Lane = Lit("M_Lane", new Color(0.85f, 0.75f, 0.15f), 0f, 0.3f);
@@ -95,7 +95,7 @@ namespace SimVO.EditorTools
             Clay = Lit("M_Clay", new Color(0.95f, 0.45f, 0.1f), 0f, 0.35f);
             ClayDark = Lit("M_ClayDark", new Color(0.2f, 0.12f, 0.08f), 0f, 0.3f);
             ConsoleFace = Lit("M_ConsoleFace", new Color(0.09f, 0.1f, 0.11f), 0.3f, 0.45f);
-            DisplayGlass = Lit("M_DisplayGlass", new Color(0.02f, 0.05f, 0.03f), 0.1f, 0.95f);
+            DisplayGlass = Unlit("M_DisplayGlass", new Color(0.035f, 0.075f, 0.12f));
             StartRed = Lit("M_StartRed", new Color(0.85f, 0.08f, 0.06f), 0f, 0.6f);
             LampOff = Lit("M_LampOff", new Color(0.18f, 0.18f, 0.18f), 0f, 0.7f);
             LampGreen = Lit("M_LampGreen", new Color(0.3f, 1f, 0.35f), 0f, 0.7f, null, new Color(0.3f, 1f, 0.35f) * 2.5f);
@@ -267,15 +267,17 @@ namespace SimVO.EditorTools
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
-        static Material Unlit(string name, Color color)
+        public static Material Unlit(string name, Color color)
         {
             var path = $"{SimVOPaths.Materials}/{name}.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            var shader = Shader.Find("Universal Render Pipeline/Unlit");
             if (material == null)
             {
-                material = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+                material = new Material(shader);
                 AssetDatabase.CreateAsset(material, path);
             }
+            else if (material.shader != shader) material.shader = shader;
             material.SetColor("_BaseColor", color);
             EditorUtility.SetDirty(material);
             return material;
@@ -590,11 +592,7 @@ namespace SimVO.EditorTools
             BarricadePrefab = Save(SimVOTargetBuilder.BuildBarricade(), "CoverBarricade");
             TargetCarrierPrefab = Save(BuildTargetCarrier(), "TargetCarrier");
             PanelButtonPrefab = Save(BuildPanelButton(), "PanelButton");
-            ControlPanelPrefab = Save(SimVOUiBuilder.BuildControlPanel(), "ControlPanel");
-            MenuButtonPrefab = Save(SimVOUiBuilder.BuildMenuButton("MenuButton", 0.5f), "MenuButton");
-            MenuSmallButtonPrefab = Save(SimVOUiBuilder.BuildMenuButton("MenuSmallButton", 0.09f), "MenuSmallButton");
-            MenuPanelPrefab = Save(SimVOUiBuilder.BuildMenuPanel(MenuButtonPrefab, MenuSmallButtonPrefab), "MenuPanel");
-            ScoreboardPrefab = Save(BuildScoreboard(), "Scoreboard");
+            BuildUiPrefabs();
             DispenserPrefab = Save(BuildDispenser("MagazineDispenser", MagazinePrefab, "МАГАЗИНЫ"), "MagazineDispenser");
             ShellBoxPrefab = Save(BuildDispenser("ShellBox", ShellPrefab, "ПАТРОНЫ 12к"), "ShellBox");
             WeaponWallPrefab = Save(SimVOWeaponBuilder.BuildWeaponWall(PistolPrefab, ShotgunPrefab, CarbinePrefab, M4Prefab, AkPrefab, LugerPrefab, SmgPrefab), "WeaponWall");
@@ -729,16 +727,28 @@ namespace SimVO.EditorTools
             return root;
         }
 
+        static void BuildUiPrefabs()
+        {
+            ControlPanelPrefab = Save(SimVOUiBuilder.BuildControlPanel(), "ControlPanel");
+            MenuButtonPrefab = Save(SimVOUiBuilder.BuildMenuButton("MenuButton", 0.62f), "MenuButton");
+            MenuSmallButtonPrefab = Save(SimVOUiBuilder.BuildMenuButton("MenuSmallButton", 0.09f), "MenuSmallButton");
+            MenuPanelPrefab = Save(SimVOUiBuilder.BuildMenuPanel(MenuButtonPrefab, MenuSmallButtonPrefab), "MenuPanel");
+            ScoreboardPrefab = Save(BuildScoreboard(), "Scoreboard");
+        }
+
         static GameObject BuildScoreboard()
         {
             var root = new GameObject("Scoreboard");
             Primitive(PrimitiveType.Cube, "Board", root.transform, new Vector3(0f, 0f, 0.03f), new Vector3(1.8f, 1.0f, 0.04f), Panel);
             Primitive(PrimitiveType.Cube, "Bezel", root.transform, new Vector3(0f, 0f, 0.045f), new Vector3(1.86f, 1.06f, 0.03f), Rack, default, false);
             var board = root.AddComponent<Scoreboard>();
-            board.title = Text("Title", root.transform, new Vector3(0f, 0.4f, 0f), "SimVO", 0.7f, new Vector2(1.7f, 0.15f));
-            board.scoreText = Text("Score", root.transform, new Vector3(0f, 0.17f, 0f), "0", 2.2f, new Vector2(1.7f, 0.3f), default, new Color(1f, 0.85f, 0.2f));
+            board.title = Text("Title", root.transform, new Vector3(0f, 0.39f, 0f), "SimVO", 0.55f, new Vector2(1.68f, 0.13f), default, SimVOUiBuilder.Accent);
+            board.title.fontStyle = FontStyles.Bold;
+            board.scoreText = Text("Score", root.transform, new Vector3(0f, 0.17f, 0f), "0", 1.8f, new Vector2(1.7f, 0.26f), default, new Color(1f, 0.84f, 0.47f));
             board.scoreText.fontStyle = FontStyles.Bold;
-            board.statsText = Text("Stats", root.transform, new Vector3(0f, -0.22f, 0f), "", 0.62f, new Vector2(1.7f, 0.45f));
+            board.statsText = Text("Stats", root.transform, new Vector3(0f, -0.22f, 0f), "", 0.5f, new Vector2(1.62f, 0.45f), default, SimVOUiBuilder.Muted, TextAlignmentOptions.Left);
+            board.statsText.lineSpacing = 24f;
+            board.statsText.textWrappingMode = TextWrappingModes.NoWrap;
             board.audioSource = Audio(root, 0.5f);
             return root;
         }

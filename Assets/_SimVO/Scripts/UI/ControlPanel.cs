@@ -135,17 +135,17 @@ namespace SimVO.UI
             var status = session.State switch
             {
                 SessionState.Running when session.Paused => "ПАУЗА",
-                SessionState.Running when s.gameType == GameType.Timed => $"ОГОНЬ  {Mathf.FloorToInt(session.TimeRemaining / 60f):0}:{Mathf.CeilToInt(session.TimeRemaining % 60f):00}",
-                SessionState.Running => $"ОГОНЬ  {Mathf.FloorToInt(session.Elapsed / 60f):0}:{Mathf.FloorToInt(session.Elapsed % 60f):00}",
+                SessionState.Running => $"ОГОНЬ  {session.DisplayTime}",
                 SessionState.Finished => $"ФИНИШ  {session.Score} ОЧК.",
                 _ => "ГОТОВ К СТРЕЛЬБЕ",
             };
+            var statusColor = session.State == SessionState.Running && session.Paused ? "#FFD579" : "#62E6D0";
             display.text =
-                $"РЕЖИМ     {Labels.Mode(s.mode).ToUpperInvariant()}\n" +
-                $"ИГРА      {Labels.Game(s.gameType).ToUpperInvariant()}\n" +
-                $"МИШЕНИ    {Labels.Target(s.targetKind).ToUpperInvariant()}\n" +
-                $"ДВИЖЕНИЕ  {Labels.Motion(s.motion).ToUpperInvariant()}\n" +
-                $"<color=#7CFF7C>{status}</color>";
+                $"Режим<pos=46%><b>{Labels.Mode(s.mode)}</b>\n" +
+                $"Игра<pos=46%><b>{Labels.Game(s.gameType)}</b>\n" +
+                $"Мишени<pos=46%><b>{Labels.Target(s.targetKind)}</b>\n" +
+                $"Движение<pos=46%><b>{Labels.Motion(s.motion)}</b>\n" +
+                $"<align=center><color={statusColor}><b>{status}</b></color></align>";
         }
     }
 }

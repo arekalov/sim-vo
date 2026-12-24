@@ -10,14 +10,19 @@ namespace SimVO.EditorTools
     /// <summary>Console with knobs, lamps and a display; menu board with vertical buttons.</summary>
     public static class SimVOUiBuilder
     {
+        public static readonly Color Accent = new Color(0.38f, 0.90f, 0.82f);
+        public static readonly Color Muted = new Color(0.72f, 0.82f, 0.91f);
+
         public static GameObject BuildMenuButton(string name, float width)
         {
             var root = new GameObject(name);
             var collider = root.AddComponent<BoxCollider>();
             collider.size = new Vector3(width + 0.01f, 0.085f, 0.03f);
             collider.center = new Vector3(0f, 0f, -0.025f);
-            var cap = Primitive(PrimitiveType.Cube, "Cap", root.transform, new Vector3(0f, 0f, -0.027f), new Vector3(width, 0.075f, 0.02f), Button, default, false);
-            var label = Text("Label", root.transform, new Vector3(0f, 0f, -0.039f), "Кнопка", 0.32f, new Vector2(width - 0.02f, 0.075f), default, new Color(0.1f, 0.1f, 0.1f));
+            var surface = Unlit("M_MenuButton", new Color(0.14f, 0.28f, 0.39f));
+            var cap = Primitive(PrimitiveType.Cube, "Cap", root.transform, new Vector3(0f, 0f, -0.027f), new Vector3(width, 0.075f, 0.02f), surface, default, false);
+            var label = Text("Label", root.transform, new Vector3(0f, 0f, -0.039f), "Кнопка", 0.32f, new Vector2(width - 0.02f, 0.075f));
+            label.fontStyle = FontStyles.Bold;
             root.AddComponent<XRSimpleInteractable>();
             root.AddComponent<UnityEngine.XR.Interaction.Toolkit.Filtering.XRPokeFilter>();
             var button = root.AddComponent<PanelButton>();
@@ -47,9 +52,9 @@ namespace SimVO.EditorTools
             Primitive(PrimitiveType.Cube, "Bezel", board.transform, new Vector3(0f, 0f, 0.03f), new Vector3(1.21f, 0.84f, 0.03f), Rack, default, false);
             var menu = root.AddComponent<GameMenu>();
             menu.board = board;
-            menu.title = Text("Title", board.transform, new Vector3(0f, 0.29f, -0.002f), "SimVO", 0.75f, new Vector2(1.1f, 0.14f), default, new Color(1f, 0.85f, 0.2f));
+            menu.title = Text("Title", board.transform, new Vector3(0f, 0.29f, -0.002f), "SimVO", 0.75f, new Vector2(1.1f, 0.14f), default, Accent);
             menu.title.fontStyle = FontStyles.Bold;
-            menu.subtitle = Text("Subtitle", board.transform, new Vector3(0f, 0.17f, -0.002f), "", 0.24f, new Vector2(1.05f, 0.12f));
+            menu.subtitle = Text("Subtitle", board.transform, new Vector3(0f, 0.17f, -0.002f), "", 0.24f, new Vector2(1.05f, 0.12f), default, Muted);
 
             var start = Empty("StartGroup", board.transform, Vector3.zero);
             menu.playButton = Place(wideButton, start.transform, "Play", new Vector3(0f, 0.03f, 0f), "ИГРАТЬ");
@@ -74,6 +79,12 @@ namespace SimVO.EditorTools
             menu.laserButton = Place(wideButton, settings.transform, "Assist", new Vector3(0f, -0.17f, 0f), "УПРОЩЁННЫЙ РЕЖИМ: ВКЛ");
             menu.backButton = Place(wideButton, settings.transform, "Back", new Vector3(0f, -0.28f, 0f), "НАЗАД");
             menu.settingsGroup = settings;
+            var primary = Unlit("M_MenuPrimary", Accent);
+            foreach (var action in new[] { menu.playButton, menu.resumeButton })
+            {
+                action.cap.GetComponent<Renderer>().sharedMaterial = primary;
+                action.label.color = new Color(0.03f, 0.10f, 0.14f);
+            }
             return root;
         }
 
@@ -84,20 +95,20 @@ namespace SimVO.EditorTools
             Primitive(PrimitiveType.Cube, "Face", root.transform, new Vector3(0f, 0.045f, 0f), new Vector3(0.68f, 0.012f, 0.38f), ConsoleFace);
             Primitive(PrimitiveType.Cube, "Skirt", root.transform, new Vector3(0f, 0.002f, 0.21f), new Vector3(0.72f, 0.04f, 0.02f), Rack, default, false);
             Primitive(PrimitiveType.Cylinder, "Cable", root.transform, new Vector3(0.3f, -0.08f, 0.2f), new Vector3(0.012f, 0.1f, 0.012f), GunDark, default, false);
-            Text("Header", root.transform, new Vector3(0f, 0.052f, 0.165f), "ПУЛЬТ УПРАВЛЕНИЯ · ДОРОЖКА 3", 0.19f, new Vector2(0.64f, 0.04f), new Vector3(90f, 0f, 0f), new Color(0.9f, 0.9f, 0.85f));
+            Text("Header", root.transform, new Vector3(0f, 0.052f, 0.177f), "ПУЛЬТ УПРАВЛЕНИЯ · ДОРОЖКА 3", 0.17f, new Vector2(0.64f, 0.024f), new Vector3(90f, 0f, 0f), Muted);
 
-            Primitive(PrimitiveType.Cube, "DisplayFrame", root.transform, new Vector3(-0.15f, 0.053f, 0.095f), new Vector3(0.34f, 0.006f, 0.125f), Rack, default, false);
-            Primitive(PrimitiveType.Cube, "Display", root.transform, new Vector3(-0.15f, 0.057f, 0.095f), new Vector3(0.32f, 0.004f, 0.11f), DisplayGlass, default, false);
+            Primitive(PrimitiveType.Cube, "DisplayFrame", root.transform, new Vector3(-0.105f, 0.053f, 0.075f), new Vector3(0.45f, 0.006f, 0.18f), Rack, default, false);
+            Primitive(PrimitiveType.Cube, "Display", root.transform, new Vector3(-0.105f, 0.057f, 0.075f), new Vector3(0.43f, 0.004f, 0.16f), DisplayGlass, default, false);
             var panel = root.AddComponent<ControlPanel>();
-            panel.display = Text("DisplayText", root.transform, new Vector3(-0.15f, 0.0605f, 0.095f), "", 0.11f, new Vector2(0.3f, 0.1f), new Vector3(90f, 0f, 0f), new Color(0.55f, 1f, 0.6f), TextAlignmentOptions.TopLeft);
-            panel.display.fontStyle = FontStyles.Bold;
+            panel.display = Text("DisplayText", root.transform, new Vector3(-0.105f, 0.0605f, 0.075f), "", 0.20f, new Vector2(0.39f, 0.145f), new Vector3(90f, 0f, 0f), Color.white, TextAlignmentOptions.Left);
+            panel.display.textWrappingMode = TextWrappingModes.NoWrap;
 
             panel.modeButton = Knob(root, "ModeKnob", -0.24f, "РЕЖИМ", out panel.modeKnob);
             panel.gameButton = Knob(root, "GameKnob", -0.08f, "ИГРА", out panel.gameKnob);
             panel.targetButton = Knob(root, "TargetKnob", 0.08f, "МИШЕНИ", out panel.targetKnob);
             panel.motionButton = Knob(root, "MotionKnob", 0.24f, "ДВИЖЕНИЕ", out panel.motionKnob);
 
-            var startRoot = Empty("StartButton", root.transform, new Vector3(0.2f, 0.051f, 0.095f));
+            var startRoot = Empty("StartButton", root.transform, new Vector3(0.257f, 0.051f, 0.075f));
             var guard = Primitive(PrimitiveType.Cylinder, "Guard", startRoot.transform, new Vector3(0f, 0.004f, 0f), new Vector3(0.13f, 0.006f, 0.13f), Rack, default, false);
             var button = Primitive(PrimitiveType.Cylinder, "Button", startRoot.transform, new Vector3(0f, 0.018f, 0f), new Vector3(0.09f, 0.014f, 0.09f), StartRed, default, false);
             var startCollider = startRoot.AddComponent<BoxCollider>();
@@ -113,8 +124,8 @@ namespace SimVO.EditorTools
             panel.startLabel = Text("StartLabel", startRoot.transform, new Vector3(0f, 0.034f, 0f), "СТАРТ", 0.2f, new Vector2(0.1f, 0.04f), new Vector3(90f, 0f, 0f), Color.white);
             panel.startLabel.fontStyle = FontStyles.Bold;
 
-            panel.readyLamp = Lamp(root, "ReadyLamp", new Vector3(0.1f, 0.055f, 0.135f), "ГОТОВ");
-            panel.fireLamp = Lamp(root, "FireLamp", new Vector3(0.1f, 0.055f, 0.06f), "ОГОНЬ");
+            panel.readyLamp = Lamp(root, "ReadyLamp", new Vector3(0.157f, 0.055f, 0.135f), "ГОТОВ");
+            panel.fireLamp = Lamp(root, "FireLamp", new Vector3(0.157f, 0.055f, 0.06f), "ОГОНЬ");
             panel.lampOff = LampOff;
             panel.lampGreen = LampGreen;
             panel.lampRed = LampRed;
@@ -123,7 +134,7 @@ namespace SimVO.EditorTools
 
         static PanelButton Knob(GameObject root, string name, float x, string caption, out Transform knobTransform)
         {
-            var knobRoot = Empty(name, root.transform, new Vector3(x, 0.051f, -0.07f));
+            var knobRoot = Empty(name, root.transform, new Vector3(x, 0.051f, -0.10f));
             Primitive(PrimitiveType.Cylinder, "Ring", knobRoot.transform, new Vector3(0f, 0.002f, 0f), new Vector3(0.085f, 0.003f, 0.085f), Rack, default, false);
             var knob = Primitive(PrimitiveType.Cylinder, "Knob", knobRoot.transform, new Vector3(0f, 0.014f, 0f), new Vector3(0.05f, 0.012f, 0.05f), GunDark, default, false);
             Primitive(PrimitiveType.Cube, "Pointer", knob.transform, new Vector3(0f, 1.05f, 0.35f), new Vector3(0.08f, 0.2f, 0.3f), Button, default, false);

@@ -382,9 +382,13 @@ namespace SimVO.Testing
                 shellBody.isKinematic = true;
                 shell.transform.SetParent(port.transform, false);
                 shell.transform.localPosition = Vector3.zero;
-                yield return Until(() => port.IsHovering(shell.Grab), 1f);
-                if (!waitResult) Check("shotgun: port hovers a shell placed in it", false, $"no hover, shellPos={shell.transform.position:0.00} port={port.transform.position:0.00}");
-                port.interactionManager.SelectEnter((IXRSelectInteractor)port, (IXRSelectInteractable)shell.Grab);
+                // The socket can select and consume the shell automatically between frames.
+                yield return Until(() => shell == null || port.IsHovering(shell.Grab), 1f);
+                if (shell != null)
+                {
+                    if (!waitResult) Check("shotgun: port hovers a shell placed in it", false, $"no hover, shellPos={shell.transform.position:0.00} port={port.transform.position:0.00}");
+                    port.interactionManager.SelectEnter((IXRSelectInteractor)port, (IXRSelectInteractable)shell.Grab);
+                }
                 if (box != null) box.socketActive = true;
                 yield return Wait(0.3f);
                 Check("shotgun: shell in the port loads a round", shotgun.ShellsLoaded == 5 && shell == null, $"shells={shotgun.ShellsLoaded}");

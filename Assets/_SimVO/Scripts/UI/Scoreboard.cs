@@ -72,25 +72,26 @@ namespace SimVO.UI
             if (scoreText != null) scoreText.text = $"{session.Score}";
             if (statsText != null)
             {
-                var time = s.gameType == GameType.Timed
-                    ? $"{Mathf.FloorToInt(session.TimeRemaining / 60f):0}:{Mathf.CeilToInt(session.TimeRemaining % 60f):00}"
-                    : $"{Mathf.FloorToInt(session.Elapsed / 60f):0}:{Mathf.FloorToInt(session.Elapsed % 60f):00}";
                 var accuracy = Mathf.RoundToInt(session.Accuracy * 100f);
                 var spreadCm = session.MeanSpread * 100f;
                 var lastLine = s.mode switch
                 {
-                    ShootingMode.Cover => $"В укрытии <b>{Mathf.RoundToInt(session.CoverRatio * 100f)}%</b>    Пропущено <b>{session.MissedExposures}</b>",
-                    ShootingMode.Advanced => $"Положение <b>{Labels.Position(session.CurrentPosition)}</b>    Нужно <b>{Labels.Position(session.RequiredPosition)}</b>",
-                    _ when s.targetKind == TargetKind.Clay => $"Положение <b>{Labels.Position(session.CurrentPosition)}</b>    Упущено <b>{session.MissedExposures}</b>",
-                    _ when s.targetKind == TargetKind.Ducks => $"Уток сбито <b>{session.Hits}</b>    Серия <b>{session.Combo}</b>",
-                    _ => $"Положение <b>{Labels.Position(session.CurrentPosition)}</b>    Серия <b>{session.Combo}</b>",
+                    ShootingMode.Cover => Row("В укрытии", $"{Mathf.RoundToInt(session.CoverRatio * 100f)}%", "Пропущено", session.MissedExposures.ToString()),
+                    ShootingMode.Advanced => Row("Положение", Labels.Position(session.CurrentPosition), "Нужно", Labels.Position(session.RequiredPosition)),
+                    _ when s.targetKind == TargetKind.Clay => Row("Положение", Labels.Position(session.CurrentPosition), "Упущено", session.MissedExposures.ToString()),
+                    _ when s.targetKind == TargetKind.Ducks => Row("Уток сбито", session.Hits.ToString(), "Серия", session.Combo.ToString()),
+                    _ => Row("Положение", Labels.Position(session.CurrentPosition), "Серия", session.Combo.ToString()),
                 };
                 statsText.text =
-                    $"Рекорд <b>{session.BestScore}</b>    Время <b>{time}</b>\n" +
-                    $"Выстрелов <b>{session.Shots}</b>    Попаданий <b>{session.Hits}</b>\n" +
-                    $"Точность <b>{accuracy}%</b>    Разброс <b>{spreadCm:0.0} см</b>\n" +
+                    Row("Рекорд", session.BestScore.ToString(), "Время", session.DisplayTime) + "\n" +
+                    Row("Выстрелов", session.Shots.ToString(), "Попаданий", session.Hits.ToString()) + "\n" +
+                    Row("Точность", $"{accuracy}%", "Разброс", $"{spreadCm:0.0} см") + "\n" +
                     lastLine;
             }
         }
+
+        static string Row(string leftLabel, string leftValue, string rightLabel, string rightValue) =>
+            $"{leftLabel}<pos=23%><color=#FFFFFF><b>{leftValue}</b></color>" +
+            $"<pos=52%>{rightLabel}<pos=76%><color=#FFFFFF><b>{rightValue}</b></color>";
     }
 }
